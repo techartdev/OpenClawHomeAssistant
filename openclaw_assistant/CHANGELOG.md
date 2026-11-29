@@ -16,6 +16,11 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ### Changed
 
+- Bundle OpenClaw `2026.11.12` (add-on version `0.5.99`), bringing
+  conversation and scheduled-task delivery fixes, safer upgrade recovery,
+  lower gateway memory pressure, Telegram and Control UI reliability
+  improvements, and additional security hardening. No add-on configuration
+  migration is needed.
 - Bundle OpenClaw `2026.11.4` (add-on version `0.5.98`), a patch release with
   fixes for configuration and restart recovery, scheduled-job delivery,
   Telegram interactions, provider stability, and security hardening. No add-on
