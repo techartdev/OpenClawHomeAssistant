@@ -4,11 +4,6 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ## [Unreleased]
 
-### Fixed
-
-- Remove interrupted pre-upgrade archive files on startup and exclude in-progress
-  temporary archives from Home Assistant backups.
-
 ### Added
 
 - **Safe OpenClaw database upgrades**: before the add-on starts an OpenClaw
@@ -21,6 +16,24 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ### Changed
 
+- Bundle OpenClaw `2026.11.12` (add-on version `0.5.99`), bringing
+  conversation and scheduled-task delivery fixes, safer upgrade recovery,
+  lower gateway memory pressure, Telegram and Control UI reliability
+  improvements, and additional security hardening. No add-on configuration
+  migration is needed.
+- Bundle OpenClaw `2026.11.4` (add-on version `0.5.98`), a patch release with
+  fixes for configuration and restart recovery, scheduled-job delivery,
+  Telegram interactions, provider stability, and security hardening. No add-on
+  configuration migration is needed.
+- Bundle OpenClaw `2026.11.2` (add-on version `0.5.97`), a patch release with
+  fixes for update reliability, scheduled reminders and cron account routing,
+  duplicate Canvas widgets, provider and messaging stability, and additional
+  security and privacy hardening. No add-on configuration migration is needed.
+- Bundle OpenClaw `2026.10.6` (add-on version `0.5.96`), a focused
+  reliability and security update for safer upgrades, state recovery,
+  delivery continuity, provider/tool resilience, and channel stability. This
+  release requires patched Node.js `24.22.1+`; the add-on image installs and
+  now explicitly verifies that runtime before installing OpenClaw.
 - Bundle OpenClaw `2026.10.4` (add-on version `0.5.95`), combining the
   installed-skill discovery and backup improvements from `2026.10.1` with the
   update recovery, conversation continuity, messaging, provider, browser and
@@ -37,6 +50,8 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 - In `lan_https` mode, rebuild forwarded identity at nginx and omit it for
   same-host loopback clients, avoiding ambiguous proxy attribution while not
   trusting client-supplied forwarding chains.
+- Remove interrupted pre-upgrade archive files on startup and exclude in-progress
+  temporary archives from Home Assistant backups.
 
 ## [0.5.90] - 2026-09-02
 
