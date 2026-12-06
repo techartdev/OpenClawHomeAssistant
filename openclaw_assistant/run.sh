@@ -609,6 +609,9 @@ backup_state_before_upgrade() {
     return 1
   fi
 
+  # Remove leftovers of an interrupted archive even when no state needs backing up.
+  prune_incomplete_upgrade_backups
+
   if ! has_upgrade_sensitive_state; then
     echo "INFO: No existing OpenClaw state; no upgrade-state backup needed."
     return 0
@@ -618,7 +621,6 @@ backup_state_before_upgrade() {
     echo "ERROR: Could not create the upgrade-backup directory."
     return 1
   fi
-  prune_incomplete_upgrade_backups
   marker="${OPENCLAW_UPGRADE_BACKUP_DIR}/started-${version}"
   if [ -f "$marker" ]; then
     echo "INFO: Upgrade-state backup already recorded for OpenClaw ${version}."
