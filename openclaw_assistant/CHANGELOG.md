@@ -50,6 +50,8 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 - In `lan_https` mode, rebuild forwarded identity at nginx and omit it for
   same-host loopback clients, avoiding ambiguous proxy attribution while not
   trusting client-supplied forwarding chains.
+- Remove interrupted pre-upgrade archive files on startup and exclude in-progress
+  temporary archives from Home Assistant backups.
 
 ## [0.5.90] - 2026-09-02
 

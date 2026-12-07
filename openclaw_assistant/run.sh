@@ -592,6 +592,15 @@ prune_upgrade_backups() {
   done
 }
 
+prune_incomplete_upgrade_backups() {
+  local stale
+  mapfile -t stale < <(find "$OPENCLAW_UPGRADE_BACKUP_DIR" -maxdepth 1 -type f -name 'openclaw-state-*.tar.gz.tmp' -printf '%f\n' 2>/dev/null)
+  for stale in "${stale[@]}"; do
+    rm -f "${OPENCLAW_UPGRADE_BACKUP_DIR}/${stale}" || \
+      echo "WARN: Could not prune incomplete upgrade backup ${stale}."
+  done
+}
+
 backup_state_before_upgrade() {
   local version marker stamp archive temporary
   version="$(openclaw_runtime_version)"
@@ -599,6 +608,9 @@ backup_state_before_upgrade() {
     echo "ERROR: Could not determine the bundled OpenClaw version; refusing an unprotected startup."
     return 1
   fi
+
+  # Remove leftovers of an interrupted archive even when no state needs backing up.
+  prune_incomplete_upgrade_backups
 
   if ! has_upgrade_sensitive_state; then
     echo "INFO: No existing OpenClaw state; no upgrade-state backup needed."
