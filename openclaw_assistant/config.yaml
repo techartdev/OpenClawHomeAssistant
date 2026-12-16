@@ -68,6 +68,7 @@ options:
   # This is a generic SSH configuration intended for a router/firewall or any network device
   # reachable from inside the HA host LAN.
   router_ssh_host: ""
+  router_ssh_port: 22
   router_ssh_user: ""
   router_ssh_key_path: "/data/keys/router_ssh"
 
@@ -201,6 +202,7 @@ schema:
   http_proxy: str?
 
   router_ssh_host: str
+  router_ssh_port: int(1,65535)?
   router_ssh_user: str
   router_ssh_key_path: str
 

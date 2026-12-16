@@ -27,6 +27,10 @@ configuration:
     name: Router SSH Host
     description: Optional - Router/firewall SSH hostname or IP address
   
+  router_ssh_port:
+    name: Router SSH Port
+    description: Optional - SSH port for connecting to the router/firewall (default - 22)
+  
   router_ssh_user:
     name: Router SSH User
     description: Optional - Router/firewall SSH username
