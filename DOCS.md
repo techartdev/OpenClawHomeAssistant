@@ -336,6 +336,7 @@ For skills or scripts that need SSH access to a router, firewall, or other netwo
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `router_ssh_host` | string | _(empty)_ | Hostname or IP of the SSH target |
+| `router_ssh_port` | int | 22 | Port of the SSH target |
 | `router_ssh_user` | string | _(empty)_ | SSH username |
 | `router_ssh_key_path` | string | `/data/keys/router_ssh` | Path to the private key inside the container |
 
@@ -625,14 +626,17 @@ If you have skills or scripts that need SSH access to a router, firewall, or oth
    Add it to the router's authorized keys.
 3. Configure the add-on options:
    - `router_ssh_host`: your router's IP (e.g., `192.168.1.1`)
+   - `router_ssh_port`: your router's SSH port (default: `22`)
    - `router_ssh_user`: SSH username (e.g., `admin`)
    - `router_ssh_key_path`: `/config/keys/router_ssh` (or wherever you saved it)
 4. Test from the terminal:
    ```sh
-   ssh -i /config/keys/router_ssh admin@192.168.1.1
+   ssh -p 22 -i /config/keys/router_ssh admin@192.168.1.1
    ```
 
-The connection details are also saved to `/config/CONNECTION_NOTES.txt` for reference by scripts.
+Replace `22` with your configured `router_ssh_port`. The add-on records the
+connection details in `/config/CONNECTION_NOTES.txt` for scripts to use; scripts
+must pass the recorded port to OpenSSH with `-p <port>` (or their equivalent).
 
 ### 6f. Google Sheets / Google APIs (gog OAuth)
 

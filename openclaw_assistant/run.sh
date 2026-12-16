@@ -46,6 +46,7 @@ echo "DEBUG: terminal_port config value: '$TERMINAL_PORT' (validated)"
 
 # Generic router SSH settings
 ROUTER_HOST=$(jq -r '.router_ssh_host // empty' "$OPTIONS_FILE")
+ROUTER_PORT=$(jq -r '.router_ssh_port // 22' "$OPTIONS_FILE")
 ROUTER_USER=$(jq -r '.router_ssh_user // empty' "$OPTIONS_FILE")
 ROUTER_KEY=$(jq -r '.router_ssh_key_path // "/data/keys/router_ssh"' "$OPTIONS_FILE")
 
@@ -726,6 +727,7 @@ cat > /config/CONNECTION_NOTES.txt <<EOF
 Home Assistant token (if set): /config/secrets/homeassistant.token
 Router SSH (generic):
   host=${ROUTER_HOST}
+  port=${ROUTER_PORT}
   user=${ROUTER_USER}
   key=${ROUTER_KEY}
 EOF

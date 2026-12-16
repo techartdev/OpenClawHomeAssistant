@@ -27,6 +27,10 @@ configuration:
     name: SSH хост на рутер
     description: Опционално - SSH име на хост или IP адрес на рутер/защитна стена
   
+  router_ssh_port:
+    name: SSH порт на рутер
+    description: Опционално - SSH порт за връзка с рутер/защитна стена (по подразбиране - 22)
+  
   router_ssh_user:
     name: SSH потребител на рутер
     description: Опционално - SSH потребителско име за рутер/защитна стена

@@ -27,6 +27,10 @@ configuration:
     name: Host SSH do Roteador
     description: Opcional - Nome do host ou endereço IP do roteador/firewall via SSH
   
+  router_ssh_port:
+    name: Porta SSH do Roteador
+    description: Opcional - Porta SSH para conectar ao roteador/firewall (padrão - 22)
+  
   router_ssh_user:
     name: Usuário SSH do Roteador
     description: Opcional - Nome de usuário SSH do roteador/firewall
