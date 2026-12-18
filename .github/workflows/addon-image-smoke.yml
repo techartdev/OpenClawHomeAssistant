@@ -55,7 +55,10 @@ jobs:
               test -d "$IMAGE_SKILLS_DIR"
               test ! -L "$IMAGE_SKILLS_DIR"
               test -f /config/.openclaw/skills/ci-user-skill/SKILL.md
-              test -n "$(find "$IMAGE_SKILLS_DIR" -name SKILL.md -type f -print -quit)"
+              BUNDLED_SKILL="$(find "$IMAGE_SKILLS_DIR" -mindepth 2 -name SKILL.md -type f -print -quit)"
+              test -n "$BUNDLED_SKILL"
+              RELATIVE_SKILL="${BUNDLED_SKILL#"$IMAGE_SKILLS_DIR"/}"
+              test -f "/config/.openclaw/skills/$RELATIVE_SKILL"
               echo "PASS: built image retains a real package skills directory"
               echo "PASS: bundled skills are copied to the persistent managed directory"
               echo "PASS: pre-existing user skills survive the sync"
