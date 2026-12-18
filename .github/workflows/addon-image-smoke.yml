@@ -45,7 +45,7 @@ jobs:
               IMAGE_SKILLS_DIR="$(HOME=/root npm root -g 2>/dev/null)/openclaw/skills"
               mkdir -p /config/.openclaw
               awk "
-                /^# Sync built-in OpenClaw skills from the image to persistent managed storage\\./ { capture = 1 }
+                /^# Sync built-in OpenClaw skills from the image to persistent managed storage/ { capture = 1 }
                 /^# Optional persistence for user-installed node skills/ { if (capture) exit }
                 capture { print }
               " /run.sh > /tmp/sync-block.sh
