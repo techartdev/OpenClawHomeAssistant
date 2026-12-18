@@ -1,0 +1,114 @@
+name: OpenClaw updater isolated test
+
+on:
+  push:
+    branches:
+      - fix/openclaw-skills-package-symlink
+
+permissions:
+  contents: read
+
+jobs:
+  updater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario:
+          - clean-package
+          - legacy-external-skills-symlink
+    name: Updater test (${{ matrix.scenario }})
+    steps:
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install the original OpenClaw package
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NPM_CONFIG_PREFIX="$RUNNER_TEMP/npm-prefix"
+          export HOME="$RUNNER_TEMP/openclaw-home"
+          export OPENCLAW_CONFIG_DIR="$HOME/.openclaw"
+          export OPENCLAW_WORKSPACE_DIR="$HOME/workspace"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          mkdir -p "$NPM_CONFIG_PREFIX" "$HOME" "$OPENCLAW_CONFIG_DIR" "$OPENCLAW_WORKSPACE_DIR" "$XDG_CONFIG_HOME"
+          {
+            echo "NPM_CONFIG_PREFIX=$NPM_CONFIG_PREFIX"
+            echo "HOME=$HOME"
+            echo "OPENCLAW_CONFIG_DIR=$OPENCLAW_CONFIG_DIR"
+            echo "OPENCLAW_WORKSPACE_DIR=$OPENCLAW_WORKSPACE_DIR"
+            echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME"
+          } >> "$GITHUB_ENV"
+          echo "$NPM_CONFIG_PREFIX/bin" >> "$GITHUB_PATH"
+          export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+          npm install --global openclaw@2026.11.12
+          openclaw --version
+
+      - name: Prepare package tree for scenario
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE_ROOT="$NPM_CONFIG_PREFIX/lib/node_modules/openclaw"
+          PACKAGE_SKILLS="$PACKAGE_ROOT/skills"
+          test -d "$PACKAGE_SKILLS"
+          test ! -L "$PACKAGE_SKILLS"
+
+          if [ "${{ matrix.scenario }}" = "legacy-external-skills-symlink" ]; then
+            mkdir -p "$OPENCLAW_CONFIG_DIR/skills"
+            printf 'name: persisted-test-skill\n' > "$OPENCLAW_CONFIG_DIR/skills/SKILL.md"
+            rm -rf "$PACKAGE_SKILLS"
+            ln -s "$OPENCLAW_CONFIG_DIR/skills" "$PACKAGE_SKILLS"
+            test -L "$PACKAGE_SKILLS"
+            echo "Prepared legacy package-to-/config skills symlink"
+          else
+            echo "Package skills directory remains a real directory"
+          fi
+
+      - name: Verify the legacy symlink is rejected by the updater
+        if: matrix.scenario == 'legacy-external-skills-symlink'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+          LOG_FILE="$RUNNER_TEMP/legacy-update.log"
+          if openclaw update --tag 2026.12.15 --yes --no-restart >"$LOG_FILE" 2>&1; then
+            cat "$LOG_FILE"
+            echo "FAIL: updater unexpectedly accepted the external package symlink" >&2
+            exit 1
+          fi
+          cat "$LOG_FILE"
+          grep -F "Package rollback symlink leaves the retained tree" "$LOG_FILE"
+          echo "PASS: updater rejects the legacy external skills symlink for the expected reason"
+
+      - name: Verify clean package update succeeds
+        if: matrix.scenario == 'clean-package'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+          LOG_FILE="$RUNNER_TEMP/clean-update.log"
+          echo "OpenClaw version before update:"
+          openclaw --version
+          if ! openclaw update --tag 2026.12.15 --yes --no-restart >"$LOG_FILE" 2>&1; then
+            cat "$LOG_FILE"
+            echo "FAIL: updater did not complete with a clean package skills directory" >&2
+            exit 1
+          fi
+          cat "$LOG_FILE"
+          UPDATED_VERSION="$(openclaw --version)"
+          echo "OpenClaw version after update: $UPDATED_VERSION"
+          case "$UPDATED_VERSION" in
+            *2026.12.15*) ;;
+            *)
+              echo "FAIL: expected OpenClaw 2026.12.15 after package update" >&2
+              exit 1
+              ;;
+          esac
+          PACKAGE_SKILLS="$NPM_CONFIG_PREFIX/lib/node_modules/openclaw/skills"
+          test -d "$PACKAGE_SKILLS"
+          test ! -L "$PACKAGE_SKILLS"
+          echo "PASS: clean package updated to 2026.12.15"
+          echo "PASS: package skills directory remains a real directory after update"

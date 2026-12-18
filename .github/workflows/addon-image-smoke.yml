@@ -1,0 +1,70 @@
+name: Add-on image smoke test
+
+on:
+  push:
+    branches:
+      - fix/openclaw-skills-package-symlink
+
+permissions:
+  contents: read
+
+jobs:
+  image-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build Home Assistant add-on image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./openclaw_assistant
+          file: ./openclaw_assistant/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: openclaw-assistant:skills-sync-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:bookworm
+            BUILD_VERSION=0.5.99
+      - name: Run skills persistence smoke test in built image
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Use the disposable container's own writable filesystem for /config.
+          # Avoid host bind-mount ownership/permission differences obscuring the
+          # package updater test. The container is removed when the test exits.
+          docker run --rm \
+            --user 0:0 \
+            --entrypoint bash \
+            openclaw-assistant:skills-sync-test \
+            -lc '
+              set -euo pipefail
+              mkdir -p /config/.openclaw/skills/ci-user-skill
+              printf "name: ci-user-skill\\n" > /config/.openclaw/skills/ci-user-skill/SKILL.md
+              IMAGE_SKILLS_DIR="$(HOME=/root npm root -g 2>/dev/null)/openclaw/skills"
+              mkdir -p /config/.openclaw
+              awk "
+                /^# Sync built-in OpenClaw skills from the image to persistent managed storage/ { capture = 1 }
+                /^# Optional persistence for user-installed node skills/ { if (capture) exit }
+                capture { print }
+              " /run.sh > /tmp/sync-block.sh
+
+              test -s /tmp/sync-block.sh
+              bash /tmp/sync-block.sh
+              test -d "$IMAGE_SKILLS_DIR"
+              test ! -L "$IMAGE_SKILLS_DIR"
+              test -f /config/.openclaw/skills/ci-user-skill/SKILL.md
+              BUNDLED_SKILL="$(find "$IMAGE_SKILLS_DIR" -mindepth 2 -name SKILL.md -type f -print -quit)"
+              test -n "$BUNDLED_SKILL"
+              RELATIVE_SKILL="${BUNDLED_SKILL#"$IMAGE_SKILLS_DIR"/}"
+              test -f "/config/.openclaw/skills/$RELATIVE_SKILL"
+              echo "PASS: built image retains a real package skills directory"
+              echo "PASS: bundled skills are copied to the persistent managed directory"
+              echo "PASS: pre-existing user skills survive the sync"
+
+            '

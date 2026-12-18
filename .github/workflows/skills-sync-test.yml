@@ -1,0 +1,20 @@
+name: Skills sync regression test
+
+on:
+  push:
+    branches:
+      - fix/openclaw-skills-package-symlink
+
+permissions:
+  contents: read
+
+jobs:
+  skills-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate run.sh syntax
+        run: bash -n openclaw_assistant/run.sh
+      - name: Run skills sync regression test
+        run: bash tests/test-skills-sync.sh

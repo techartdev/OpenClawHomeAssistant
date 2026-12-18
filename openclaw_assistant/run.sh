@@ -297,12 +297,16 @@ warn_legacy_persistent_dir() {
 }
 
 # ------------------------------------------------------------------------------
-# Sync built-in OpenClaw skills from image to persistent storage
-# On each startup, copy new/updated built-in skills so they survive rebuilds.
-# We sync them to /config/.openclaw/skills and symlink back.
-# NOTE: We cannot use `npm root -g` here because HOME=/config may contain a
-# persisted .npmrc with a custom prefix from a previous run. Instead, we
-# resolve the real image path by temporarily overriding HOME.
+# Sync built-in OpenClaw skills from the image to persistent managed storage.
+# Keep the package's original skills directory intact. The package updater scans
+# symlinks and rejects links that escape the retained package tree, so replacing
+# this directory with a link into /config breaks safe package updates.
+#
+# OpenClaw loads managed skills from ~/.openclaw/skills. Since HOME=/config,
+# syncing here preserves built-in skills across add-on rebuilds without changing
+# the npm package tree or creating an external symlink.
+# NOTE: Resolve the image path with HOME=/root because /config may contain a
+# persisted .npmrc with a custom npm prefix.
 # ------------------------------------------------------------------------------
 IMAGE_SKILLS_DIR="$(HOME=/root npm root -g 2>/dev/null)/openclaw/skills"
 PERSISTENT_SKILLS_DIR="/config/.openclaw/skills"
@@ -316,12 +320,10 @@ if [ -d "$IMAGE_SKILLS_DIR" ] && [ ! -L "$IMAGE_SKILLS_DIR" ]; then
   else
     cp -ru "$IMAGE_SKILLS_DIR/"* "$PERSISTENT_SKILLS_DIR/" 2>/dev/null || true
   fi
-  # Replace image skills dir with symlink to persistent copy
-  rm -rf "$IMAGE_SKILLS_DIR"
-  ln -sf "$PERSISTENT_SKILLS_DIR" "$IMAGE_SKILLS_DIR"
-  echo "INFO: Synced built-in skills to persistent storage at $PERSISTENT_SKILLS_DIR"
+  echo "INFO: Synced built-in skills to persistent managed storage at $PERSISTENT_SKILLS_DIR"
 elif [ -L "$IMAGE_SKILLS_DIR" ]; then
-  echo "INFO: Built-in skills already linked to persistent storage"
+  echo "WARN: Package skills directory is a symlink; leaving it untouched."
+  echo "WARN: A fresh add-on image is required to restore the bundled skills directory."
 else
   echo "WARN: Built-in skills directory not found at $IMAGE_SKILLS_DIR"
 fi
