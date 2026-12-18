@@ -35,17 +35,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONFIG_DIR="$RUNNER_TEMP/openclaw-config"
-          mkdir -p "$CONFIG_DIR/.openclaw/skills/ci-user-skill"
-          printf 'name: ci-user-skill\n' > "$CONFIG_DIR/.openclaw/skills/ci-user-skill/SKILL.md"
-
+          # Use the disposable container's own writable filesystem for /config.
+          # Avoid host bind-mount ownership/permission differences obscuring the
+          # package updater test. The container is removed when the test exits.
           docker run --rm \
             --user 0:0 \
             --entrypoint bash \
-            -v "$CONFIG_DIR:/config" \
             openclaw-assistant:skills-sync-test \
             -lc '
               set -euo pipefail
+              mkdir -p /config/.openclaw/skills/ci-user-skill
+              printf "name: ci-user-skill\\n" > /config/.openclaw/skills/ci-user-skill/SKILL.md
               IMAGE_SKILLS_DIR="$(HOME=/root npm root -g 2>/dev/null)/openclaw/skills"
               mkdir -p /config/.openclaw
               awk "
