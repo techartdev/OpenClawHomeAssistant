@@ -11,6 +11,7 @@ permissions:
 jobs:
   image-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -25,6 +26,8 @@ jobs:
           push: false
           load: true
           tags: openclaw-assistant:skills-sync-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           build-args: |
             BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:bookworm
             BUILD_VERSION=0.5.99
