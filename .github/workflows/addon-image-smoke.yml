@@ -37,6 +37,7 @@ jobs:
           printf 'name: ci-user-skill\n' > "$CONFIG_DIR/.openclaw/skills/ci-user-skill/SKILL.md"
 
           docker run --rm \
+            --user 0:0 \
             --entrypoint bash \
             -v "$CONFIG_DIR:/config" \
             openclaw-assistant:skills-sync-test \
