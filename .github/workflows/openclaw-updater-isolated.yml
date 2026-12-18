@@ -19,12 +19,6 @@ jobs:
           - clean-package
           - legacy-external-skills-symlink
     name: Updater test (${{ matrix.scenario }})
-    env:
-      NPM_CONFIG_PREFIX: ${{ runner.temp }}/npm-prefix
-      HOME: ${{ runner.temp }}/openclaw-home
-      OPENCLAW_CONFIG_DIR: ${{ runner.temp }}/openclaw-home/.openclaw
-      OPENCLAW_WORKSPACE_DIR: ${{ runner.temp }}/openclaw-home/workspace
-      XDG_CONFIG_HOME: ${{ runner.temp }}/openclaw-home/.config
     steps:
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
@@ -35,7 +29,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export NPM_CONFIG_PREFIX="$RUNNER_TEMP/npm-prefix"
+          export HOME="$RUNNER_TEMP/openclaw-home"
+          export OPENCLAW_CONFIG_DIR="$HOME/.openclaw"
+          export OPENCLAW_WORKSPACE_DIR="$HOME/workspace"
+          export XDG_CONFIG_HOME="$HOME/.config"
           mkdir -p "$NPM_CONFIG_PREFIX" "$HOME" "$OPENCLAW_CONFIG_DIR" "$OPENCLAW_WORKSPACE_DIR" "$XDG_CONFIG_HOME"
+          {
+            echo "NPM_CONFIG_PREFIX=$NPM_CONFIG_PREFIX"
+            echo "HOME=$HOME"
+            echo "OPENCLAW_CONFIG_DIR=$OPENCLAW_CONFIG_DIR"
+            echo "OPENCLAW_WORKSPACE_DIR=$OPENCLAW_WORKSPACE_DIR"
+            echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME"
+          } >> "$GITHUB_ENV"
           echo "$NPM_CONFIG_PREFIX/bin" >> "$GITHUB_PATH"
           export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
           npm install --global openclaw@2026.11.12
