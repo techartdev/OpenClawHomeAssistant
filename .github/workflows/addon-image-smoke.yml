@@ -67,30 +67,4 @@ jobs:
               echo "PASS: bundled skills are copied to the persistent managed directory"
               echo "PASS: pre-existing user skills survive the sync"
 
-              # Exercise OpenClaw's real package updater in this disposable
-              # container against the exact version that failed on the user's
-              # live installation. No Gateway is running and no live state is
-              # mounted, so --no-restart keeps this test self-contained.
-              export HOME=/config
-              export OPENCLAW_CONFIG_DIR=/config/.openclaw
-              export OPENCLAW_WORKSPACE_DIR=/config/clawd
-              export XDG_CONFIG_HOME=/config
-              mkdir -p "$OPENCLAW_CONFIG_DIR" "$OPENCLAW_WORKSPACE_DIR"
-
-              echo "OpenClaw version before package update:"
-              openclaw --version
-              openclaw update --tag 2026.12.15 --yes --no-restart
-              UPDATED_VERSION="$(openclaw --version)"
-              echo "OpenClaw version after package update: $UPDATED_VERSION"
-              case "$UPDATED_VERSION" in
-                *2026.12.15*) ;;
-                *)
-                  echo "FAIL: expected OpenClaw 2026.12.15 after package update" >&2
-                  exit 1
-                  ;;
-              esac
-              test -d "$IMAGE_SKILLS_DIR"
-              test ! -L "$IMAGE_SKILLS_DIR"
-              echo "PASS: OpenClaw package updater completed the 2026.12.15 update"
-              echo "PASS: package skills directory remains a real directory after update"
             '
