@@ -589,13 +589,17 @@ def guarded_doctor(config, repair):
         return repair()
 
     # Reserve space before repair, even when persistent snapshots are disabled.
-    with tempfile.TemporaryDirectory(dir=config.parent, prefix=".doctor-") as folder:
-        backup = Path(folder) / "original"
+    folder = Path(tempfile.mkdtemp(dir=config.parent, prefix=".doctor-"))
+    backup = folder / "original"
+    staged = False
+    keep_original = False
+    try:
         with backup.open("xb") as stream:
             os.chmod(backup, 0o600)
             stream.write(original)
             stream.flush()
             os.fsync(stream.fileno())
+        staged = True
         status = repair()
         if status == 0 or config.is_symlink():
             return status
@@ -613,6 +617,17 @@ def guarded_doctor(config, repair):
             backup.replace(config)
         print("WARN: Restored missing or empty openclaw.json after doctor failed.", file=sys.stderr)
         return status
+    except BaseException:
+        # An interrupted repair or a failed restore may have removed the only
+        # live copy. Discard incomplete staging files, but retain valid originals.
+        keep_original = staged and backup.exists()
+        raise
+    finally:
+        if keep_original:
+            print(f"ERROR: Could not restore openclaw.json. Original retained at {backup}", file=sys.stderr)
+        else:
+            backup.unlink(missing_ok=True)
+            folder.rmdir()
 
 
 def main():
