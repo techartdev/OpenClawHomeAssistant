@@ -16,6 +16,8 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ### Changed
 
+- Wait five minutes between retries after eight consecutive short-lived Gateway starts.
+
 - Bundle OpenClaw `2026.11.12` (add-on version `0.5.99`), bringing
   conversation and scheduled-task delivery fixes, safer upgrade recovery,
   lower gateway memory pressure, Telegram and Control UI reliability

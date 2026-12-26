@@ -1658,7 +1658,10 @@ while true; do
   fi
   GW_FAIL_STREAK=$((GW_FAIL_STREAK + 1))
   GW_BACKOFF=$((2 ** (GW_FAIL_STREAK < 6 ? GW_FAIL_STREAK : 6)))
-  if [ "$GW_BACKOFF" -gt 60 ]; then
+  # Give persistent startup failures more time without delaying transient recovery.
+  if [ "$GW_FAIL_STREAK" -ge 8 ]; then
+    GW_BACKOFF=300
+  elif [ "$GW_BACKOFF" -gt 60 ]; then
     GW_BACKOFF=60
   fi
 
