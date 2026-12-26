@@ -6,6 +6,8 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ### Added
 
+- Show add-on settings and option descriptions in Traditional Chinese (zh-Hant).
+
 - **Safe OpenClaw database upgrades**: before the add-on starts an OpenClaw
   version for the first time, it archives the migration-sensitive persistent
   state (configuration, SQLite agent/session databases with WAL files, pairing
