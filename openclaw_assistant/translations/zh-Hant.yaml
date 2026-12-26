@@ -1,0 +1,148 @@
+configuration:
+  timezone:
+    name: 時區
+    description: "附加元件使用的時區，例如 Asia/Taipei。"
+
+  enable_terminal:
+    name: 啟用網頁終端機
+    description: "在 Home Assistant 的附加元件頁面中透過 ttyd 提供網頁終端機。"
+
+  terminal_port:
+    name: 終端機連接埠
+    description: "網頁終端機的連接埠，預設為 7681。若已被其他服務使用，請改用其他連接埠。"
+
+  gateway_public_url:
+    name: Gateway 公開網址
+    description: "另開分頁時使用的 Gateway 網頁介面網址，例如 https://openclaw.example.com:12345。"
+
+  homeassistant_token:
+    name: Home Assistant 權杖
+    description: "選填。供本機指令稿和工具透過 Home Assistant API 存取資料的長效權杖。"
+
+  http_proxy:
+    name: 對外 HTTP 代理
+    description: "選填。對外 HTTP 和 HTTPS 連線使用的代理伺服器網址，例如 http://192.168.2.1:3128。"
+
+  router_ssh_host:
+    name: 路由器 SSH 主機
+    description: "選填。路由器或防火牆的 SSH 主機名稱或 IP 位址。"
+
+  router_ssh_user:
+    name: 路由器 SSH 帳號
+    description: "選填。登入路由器或防火牆 SSH 的帳號。"
+
+  router_ssh_key_path:
+    name: 路由器 SSH 私鑰路徑
+    description: "路由器 SSH 私鑰的檔案路徑，預設為 /data/keys/router_ssh。"
+
+  clean_session_locks_on_start:
+    name: 啟動時清理工作階段鎖定
+    description: "啟動附加元件時，清除當機或重新啟動後遺留的工作階段鎖定檔。"
+
+  clean_session_locks_on_exit:
+    name: 停止時清理工作階段鎖定
+    description: "附加元件正常停止時，清除工作階段遺留的鎖定檔。"
+
+  persist_node_global:
+    name: 保留 npm 全域套件
+    description: "啟用後，使用者安裝的 npm Skills 和全域套件會保存在 /config/.node_global，重新建置後仍可使用。預設關閉以減少備份大小。"
+
+  persist_brew_tools:
+    name: 保留 Homebrew 工具
+    description: "啟用後，Homebrew 和透過它安裝的指令列工具會保存在 /config/.linuxbrew，重新建置後仍可使用。預設關閉以減少備份大小。"
+
+  gateway_mode:
+    name: Gateway 模式
+    description: "選擇在此附加元件中執行 Gateway，或連線至遠端 Gateway。建議選擇本機模式。"
+    options:
+      local: "本機（建議）"
+      remote: "遠端"
+
+  gateway_remote_url:
+    name: 遠端 Gateway 網址
+    description: "遠端模式使用的 Gateway WebSocket 網址，例如 ws://192.168.1.20:18789 或 wss://gateway.example.com:443。"
+
+  gateway_additional_allowed_origins:
+    name: 額外允許的來源
+    description: "在區域網路 HTTPS 模式下，將這些來源加入控制介面的允許清單。可用逗號分隔多個來源，例如 https://ha.example.com:8443,capacitor://localhost。"
+
+  controlui_disable_device_auth:
+    name: 停用裝置配對（已淘汰）
+    description: "此選項已失效。瀏覽器須先配對。請在附加元件終端機執行 openclaw devices list，再執行 openclaw devices approve <requestId> 核准。"
+
+  gateway_bind_mode:
+    name: Gateway 網路繫結模式
+    description: "選擇 Gateway 監聽的網路介面。本機迴路僅允許 127.0.0.1，區域網路會監聽所有介面，Tailnet 僅監聽 Tailscale 介面。存取模式預設會覆寫此設定。"
+    options:
+      loopback: "本機迴路（僅限 127.0.0.1）"
+      lan: "區域網路（所有介面）"
+      tailnet: "Tailnet（僅限 Tailscale）"
+
+  gateway_port:
+    name: Gateway 連接埠
+    description: "OpenClaw Gateway 監聽的連接埠，預設為 18789。"
+
+  access_mode:
+    name: 存取模式
+    description: "選擇預設存取方式。選擇自訂以外的模式時，會覆寫 gateway_bind_mode 和 gateway_auth_mode。"
+    options:
+      custom: "自訂（使用個別設定）"
+      local_only: "僅限本機（本機迴路和權杖，僅供 Ingress）"
+      lan_https: "區域網路 HTTPS（內建代理伺服器，手機建議使用）"
+      lan_reverse_proxy: "區域網路反向代理（外部代理伺服器驗證）"
+      tailnet_https: "Tailscale HTTPS（Tailscale 介面和權杖）"
+
+  gateway_auth_mode:
+    name: Gateway 驗證模式
+    description: "選擇權杖驗證（預設）或信任的反向代理伺服器驗證。選擇自訂以外的存取模式時，會覆寫此設定。"
+    options:
+      token: "權杖（預設）"
+      trusted-proxy: "信任的反向代理伺服器"
+
+  gateway_trusted_proxies:
+    name: 信任的代理伺服器
+    description: "信任的反向代理伺服器 IP 位址或 CIDR 網段，以逗號分隔，例如 127.0.0.1,192.168.88.0/24。"
+
+  enable_openai_api:
+    name: 啟用 OpenAI 相容 API
+    description: "開啟與 OpenAI 相容的 Chat Completions 端點，供 Home Assistant Assist 的對話代理程式或其他相容用戶端使用。"
+  force_ipv4_dns:
+    name: 優先使用 IPv4 DNS
+    description: "Node.js 對外連線時優先使用 IPv4，避免缺少 IPv6 對外連線的 HAOS 環境發生網頁擷取或 Telegram 逾時。建議啟用。"
+  nginx_log_level:
+    name: Nginx 日誌等級
+    description: "內建 nginx 代理伺服器的存取日誌詳細程度。精簡模式略過重複的 Home Assistant 健康檢查和輪詢請求。"
+    options:
+      minimal: "精簡（略過 Home Assistant 輪詢）"
+      full: "完整（記錄所有請求）"
+  gateway_env_vars:
+    name: Gateway 環境變數
+    description: "啟動時傳給 OpenClaw Gateway 的環境變數。在 Home Assistant 介面逐一輸入名稱和值，最多 50 組，名稱最多 255 字元，值最多 10,000 字元。"
+  auto_configure_mcp:
+    name: 自動設定 Home Assistant MCP
+    description: "啟用且已設定 Home Assistant 權杖時，每次啟動都會將 Home Assistant 註冊為 MCP 伺服器，使 OpenClaw 可透過 MCP 存取 Home Assistant 實體、服務及自動化。若自行維護 mcporter 設定，可關閉此功能。"
+
+  resource_profile:
+    name: 資源使用模式
+    description: "限制 Gateway 使用的 Node.js 堆積記憶體。自動模式根據總記憶體選擇設定。低用量模式也會在你尚未指定時停用 OpenClaw 的瀏覽器自動化。"
+    options:
+      auto: "自動（依硬體判斷）"
+      low: "低用量（低於 2 GB 記憶體）"
+      balanced: "平衡（2 到 6 GB 記憶體）"
+      high: "高效能（堆積記憶體不限）"
+
+  ha_health_sensors:
+    name: 發布健康監控感測器
+    description: "將 Gateway 狀態、版本、記憶體、磁碟用量與 TLS 憑證到期資訊發布為 Home Assistant 感測器，供自動化和通知使用。需要 Home Assistant 權杖。"
+
+  ha_health_interval:
+    name: 健康監控更新間隔
+    description: "健康監控感測器的更新間隔，以秒為單位，範圍為 15 到 3600 秒，預設為 60 秒。"
+
+  ha_base_url:
+    name: Home Assistant 基礎網址
+    description: "健康監控感測器使用的 Home Assistant 基礎網址。留空會自動嘗試以 HTTPS 或 HTTP 連線至本機常用位址的 8123 連接埠，若使用其他位址或連接埠請填入完整網址。"
+
+  config_backup_keep:
+    name: 保留設定快照數量
+    description: "保留在 /config/.openclaw/backups 的 openclaw.json 快照數量。每次啟動首次改寫設定前會建立快照。可用 oc-config restore 還原，設為 0 可停用。"
