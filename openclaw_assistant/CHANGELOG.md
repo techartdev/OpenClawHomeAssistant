@@ -44,6 +44,8 @@ All notable changes to the OpenClaw Assistant Home Assistant Add-on will be docu
 
 ### Fixed
 
+- Restore a previously valid JSON configuration if automatic doctor repair fails and leaves it missing or empty.
+
 - Restrict the Home Assistant Ingress backend on port `48099` to loopback and
   the Supervisor proxy, preventing direct LAN access from bypassing Ingress
   authentication and exposing the terminal.

@@ -1570,7 +1570,7 @@ attempt_doctor_fix() {
   # --non-interactive is required: there is no TTY here, and without it doctor
   # only prints advisory notices and skips the repairs that need confirmation.
   # --yes accepts repair defaults so migrations are not deferred.
-  if openclaw doctor --fix --non-interactive --yes; then
+  if python3 "$HELPER_PATH" guarded-doctor; then
     echo "INFO: 'openclaw doctor --fix' completed; retrying gateway startup."
   else
     echo "WARN: 'openclaw doctor --fix' exited non-zero — the repair did not fully complete."

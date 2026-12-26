@@ -9,6 +9,8 @@ import json
 import os
 import re
 import sys
+import subprocess
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -575,6 +577,44 @@ def repair_known_invalid_settings():
     return False
 
 
+def guarded_doctor(config, repair):
+    """Recover a lost or emptied JSON config only when automatic repair fails."""
+    if config.is_symlink() or not config.is_file():
+        return repair()
+    original = config.read_bytes()
+    try:
+        if not isinstance(json.loads(original), dict):
+            return repair()
+    except (ValueError, RecursionError):
+        return repair()
+
+    # Reserve space before repair, even when persistent snapshots are disabled.
+    with tempfile.TemporaryDirectory(dir=config.parent, prefix=".doctor-") as folder:
+        backup = Path(folder) / "original"
+        with backup.open("xb") as stream:
+            os.chmod(backup, 0o600)
+            stream.write(original)
+            stream.flush()
+            os.fsync(stream.fileno())
+        status = repair()
+        if status == 0 or config.is_symlink():
+            return status
+        try:
+            # Preserve partial migrations and JSON5 that Python cannot parse.
+            if not config.is_file() and config.exists():
+                return status
+            info = config.stat()
+            if config.read_bytes().strip() or config.is_symlink() or config.stat().st_mtime_ns != info.st_mtime_ns:
+                return status
+        except FileNotFoundError:
+            # Do not overwrite a file recreated by another process.
+            os.link(backup, config)
+        else:
+            backup.replace(config)
+        print("WARN: Restored missing or empty openclaw.json after doctor failed.", file=sys.stderr)
+        return status
+
+
 def main():
     """CLI entry point for use by run.sh"""
     if len(sys.argv) < 2:
@@ -583,6 +623,14 @@ def main():
     
     cmd = sys.argv[1]
     
+    if cmd == "guarded-doctor":
+        try:
+            sys.exit(guarded_doctor(CONFIG_PATH, lambda: subprocess.call(
+                ["openclaw", "doctor", "--fix", "--non-interactive", "--yes"]
+            )))
+        except OSError:
+            sys.exit("ERROR: Cannot protect or restore openclaw.json. Check disk space and permissions.")
+
     if cmd == "apply-gateway-settings":
         if len(sys.argv) != 9:
             print("Usage: oc_config_helper.py apply-gateway-settings <local|remote> <remote_url> <loopback|lan|tailnet> <port> <enable_openai_api:true|false> <auth_mode:token|trusted-proxy> <trusted_proxies_csv>")
